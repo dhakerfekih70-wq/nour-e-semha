@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For you, this New Year</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#171445;--deep:#2b1b5a;--ink:#fdf1f4;--rose:#ff8fab;--gold:#ffd27a}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(var(--sky),var(--deep) 70%,#5a2a63);color:var(--ink);font-family:Fraunces,Georgia,serif;font-weight:300;text-align:center;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+h1{font-size:clamp(1.8rem,7vw,3rem);font-weight:600;margin:0;line-height:1.15}
+#msg{font-size:1.15rem;line-height:1.55;max-width:30ch;min-height:4.7em;margin:0;font-style:italic}
+#sky{position:relative;width:min(88vw,360px,48vh);aspect-ratio:1}
+svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--rose);stroke-width:.6;stroke-dasharray:400;stroke-dashoffset:400}
+.done svg{stroke-dashoffset:0;transition:stroke-dashoffset 2.5s;fill:#ff8fab33}
+.star{position:absolute;width:48px;height:48px;margin:-24px;border:0;background:none;color:var(--gold);font-size:30px;cursor:pointer;text-shadow:0 0 14px var(--gold);animation:tw 1.6s infinite alternate}
+.star.on{color:var(--rose);text-shadow:0 0 16px var(--rose);animation:none}
+.star:focus-visible{outline:2px solid var(--ink);border-radius:50%}
+@keyframes tw{to{transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.star{animation:none}}
+</style>
+</head>
+<body>
+<canvas></canvas>
+<main>
+<h1 id="title">I made you a little sky</h1>
+<div id="sky"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 30L68 14L90 24L90 48L72 70L50 90L28 70L10 48L10 24L32 14Z"/></svg></div>
+<p id="msg" aria-live="polite">Tap the stars, one by one.</p>
+</main>
+<script>
+// Make it yours: change these lines
+const reasons=[
+"I love your smile. It can fix my whole day.",
+"I love the way you listen, even to my silly stories.",
+"With you, even doing nothing feels like something.",
+"I love your laugh. I’d say anything just to hear it.",
+"You make me want to be a better person.",
+"I love how you care, in all the little ways.",
+"You are my favorite notification.",
+"When something good happens, you’re the first one I want to tell.",
+"I love you on your good days and your hard ones.",
+"Of this whole year, my best part was you."];
+const finale="Happy New Year, my love. In 2027, and every year after, I choose you.";
+
+const pts=[[50,30],[68,14],[90,24],[90,48],[72,70],[50,90],[28,70],[10,48],[10,24],[32,14]];
+const sky=document.getElementById('sky'),msg=document.getElementById('msg');
+let n=0;
+pts.forEach(([x,y],i)=>{
+  const b=document.createElement('button');
+  b.className='star';b.textContent='✦';b.style.left=x+'%';b.style.top=y+'%';
+  b.setAttribute('aria-label','Star '+(i+1));
+  b.onclick=()=>{
+    if(b.classList.contains('on'))return;
+    b.classList.add('on');b.textContent='♥';
+    msg.textContent=reasons[n++];
+    if(n===pts.length)setTimeout(end,2200);
+  };
+  sky.appendChild(b);
+});
+const c=document.querySelector('canvas'),g=c.getContext('2d');
+let parts=[];
+function size(){c.width=innerWidth;c.height=innerHeight}
+size();addEventListener('resize',size);
+function boom(){
+  const x=Math.random()*c.width,y=Math.random()*c.height*.6,col=['#ff8fab','#ffd27a','#9ee7ff','#fff'][Math.random()*4|0];
+  for(let i=0;i<50;i++){const a=i/50*6.283,s=1+Math.random()*3;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:70,col})}
+}
+function draw(){
+  g.clearRect(0,0,c.width,c.height);
+  parts=parts.filter(p=>p.l-->0);
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.04;g.globalAlpha=p.l/70;g.fillStyle=p.col;g.fillRect(p.x,p.y,3,3)}
+  requestAnimationFrame(draw);
+}
+draw();
+function end(){
+  sky.classList.add('done');
+  document.getElementById('title').textContent='Happy 2027 ♥';
+  msg.textContent=finale;
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){boom();setInterval(boom,800)}
+}
+</script>
+</body>
+</html>
